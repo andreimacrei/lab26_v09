@@ -1,0 +1,43 @@
+{
+  "name": "lab26/spalatorie-covoare",
+  "description": "FIBRA 09 – atelier de curățare",
+  "type": "project",
+  "require": {
+    "php": "^8.3",
+    "ext-pdo": "*",
+    "ext-pdo_sqlite": "*",
+    "vlucas/phpdotenv": "^5.6"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^12 || ^13",
+    "phpstan/phpstan": "^2.0",
+    "friendsofphp/php-cs-fixer": "^3.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "SpalatorieCovoare\\": "src/"
+    },
+    "files": [
+      "src/Domain/Date.php"
+    ]
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "SpalatorieCovoare\\Tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "cs": "php-cs-fixer check --diff",
+    "stan": "phpstan analyse --no-progress",
+    "test": "phpunit",
+    "check": [
+      "@cs",
+      "@stan",
+      "@test"
+    ]
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {}
+  }
+}
