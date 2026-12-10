@@ -1,0 +1,12 @@
+<?php
+declare(strict_types=1);
+namespace SpalatorieCovoare\Domain;
+use InvalidArgumentException;
+use DateTimeImmutable;
+class Raport{
+public function rezumat( array $inreg ):string{
+$coloane = ['cod', 'valoare'];
+$s="";foreach($inreg as $r){ $s.=$r["cod"]." - ".$r["valoare"]."\n"; }
+if(count($coloane)!=2){throw new InvalidArgumentException("Coloane greșite");}
+return $s;}
+}
