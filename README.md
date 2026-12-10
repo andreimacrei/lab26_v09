@@ -1,5 +1,5 @@
 # FIBRA 09 — Atelier de covoare
-<!-- BADGE-CI -->
+[![CI Lab26](https://github.com/andreimacrei/lab26_v09/actions/workflows/ci.yml/badge.svg)](https://github.com/andreimacrei/lab26_v09/actions/workflows/ci.yml)
 
 Laboratorul 26, Tema XV. Varianta 9. Macrei Andrei, IT2501.
 Aplicație cu pagini separate pentru prezentare, calculator, registru și laborator. PHP 8.4, SQLite, Composer, Xdebug 3, PHPUnit 13, PHPStan 2, PHP-CS-Fixer; reimplementarea endpoint-ului în Laravel 13. CI folosește PHP 8.3/8.4 și o suită feature separată.
