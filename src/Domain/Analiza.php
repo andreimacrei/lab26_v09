@@ -9,9 +9,7 @@ use InvalidArgumentException;
 final class Analiza
 {
     /** @param array<string, ComandaCovoare> $comenzi */
-    public function __construct(private array $comenzi)
-    {
-    }
+    public function __construct(private array $comenzi) {}
 
     public function gaseste(string $cod): ?ComandaCovoare
     {

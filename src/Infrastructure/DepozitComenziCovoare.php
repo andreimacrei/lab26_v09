@@ -10,9 +10,7 @@ use RuntimeException;
 
 final class DepozitComenziCovoare
 {
-    public function __construct(private PDO $pdo)
-    {
-    }
+    public function __construct(private PDO $pdo) {}
 
     private function prepare(string $sql): PDOStatement
     {
