@@ -14,11 +14,16 @@ final class ComandaCovoare
         }
         $total = 50 + 25 * $metriPatrati;
         if ($metriPatrati >= 30) {
-            $total -= intdiv($total * 10, 100);
+            $total -= $this->reducere($total, 10);
         }
         if ($vizite >= 20) {
-            $total -= intdiv($total * 3, 100);
+            $total -= $this->reducere($total, 3);
         }
         return $total + ($laDomiciliu ? 80 : 0);
+    }
+
+    private function reducere(int $total, int $procent): int
+    {
+        return intdiv($total * $procent, 100);
     }
 }
