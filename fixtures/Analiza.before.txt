@@ -1,0 +1,24 @@
+<?php
+declare(strict_types=1);
+namespace SpalatorieCovoare\Domain;
+final class Analiza
+{
+    /** @param array<string, ComandaCovoare> $comenzi */
+    public function __construct(private array $comenzi) {}
+    public function gaseste(string $cod): ?ComandaCovoare
+    {
+        return $this->comenzi[$cod] ?? null;
+    }
+    public function costFormatat(string $cod, int $metriPatrati): int
+    {
+        $obiect = $this->gaseste($cod);
+        return number_format($obiect->cost($metriPatrati, false), 2, ',', ' ');
+    }
+    public function eticheta(int $metriPatrati): string
+    {
+        if ($metriPatrati >= 30) {
+            $text = 'comandă mare';
+        }
+        return $text;
+    }
+}
