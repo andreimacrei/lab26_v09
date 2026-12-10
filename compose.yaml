@@ -2,8 +2,13 @@ services:
   php:
     build: .
     env_file: .env
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: "false"
+      COVOR_DB_DSN: sqlite:/app/var/fibra.sqlite
     volumes:
       - ./var:/app/var
+      - ./var/opcache-benchmark.ini:/usr/local/etc/php/conf.d/99-benchmark.ini:ro
     restart: unless-stopped
   nginx:
     image: nginx:stable-alpine
