@@ -30,4 +30,4 @@ jobs:
           tools: composer:v2
       - run: composer update --no-interaction --prefer-dist
       - run: composer update --working-dir=framework --no-interaction --prefer-dist
-      - run: php framework/vendor/bin/phpunit -c framework/phpunit.xml
+      - run: php framework/vendor/bin/phpunit -c framework/phpunit.xml --testdox
