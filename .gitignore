@@ -1,0 +1,12 @@
+vendor/
+.env
+var/
+composer.phar
+.composer-tools/
+public/info-xdebug.php
+.phpunit.cache/
+.php-cs-fixer.cache
+framework/vendor/
+framework/.env
+framework/storage/logs/*
+framework/bootstrap/cache/*.php
