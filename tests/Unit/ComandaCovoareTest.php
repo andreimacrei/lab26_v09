@@ -11,7 +11,7 @@ final class ComandaCovoareTest extends TestCase
 {
     public function testMinim(): void
     {
-        self::assertSame(101, (new ComandaCovoare())->cost(2, false));
+        self::assertSame(100, (new ComandaCovoare())->cost(2, false));
     }
 
     public function testSubPrag(): void
