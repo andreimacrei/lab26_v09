@@ -14,3 +14,15 @@ function inregistrari(): array
         ['cod' => 'V-75', 'categorie' => 'sintetic', 'valoare' => 600, 'durata' => 24],
     ];
 }
+
+/** @param list<array{cod:string,categorie:string,valoare:int,durata:int}> $inreg */
+function numarCuDurataMinima(array $inreg, int $minim): int
+{
+    $n = 0;
+    foreach ($inreg as $r) {
+        if ($r['durata'] >= $minim) {
+            $n++;
+        }
+    }
+    return $n;
+}
