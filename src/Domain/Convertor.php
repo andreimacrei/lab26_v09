@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace SpalatorieCovoare\Domain;
@@ -7,7 +8,9 @@ use DomainException;
 
 final class Convertor
 {
-    public function __construct(private ComandaCovoare $comanda, private CursValutar $curs) {}
+    public function __construct(private ComandaCovoare $comanda, private CursValutar $curs)
+    {
+    }
 
     public function inValuta(int $metriPatrati, bool $laDomiciliu, string $valuta): float
     {

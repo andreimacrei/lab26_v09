@@ -4,3 +4,4 @@ var
 .env
 framework
 .composer-tools
+public/info-xdebug.php

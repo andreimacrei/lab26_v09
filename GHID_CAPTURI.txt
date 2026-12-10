@@ -1,0 +1,185 @@
+GHID LABORATORUL 26 — FIBRA 09 / Varianta 9
+39 capturi. Pune fiecare captură DEASUPRA legendei omonime în Word și în docs/raport.md.
+
+PORNIRE
+Oprește serverele vechi (Ctrl+C). Deschide lab26_v09 în VS Code. MySQL și Apache nu sunt necesare. Terminalul de instalare:
+  powershell -ExecutionPolicy Bypass -File .\INSTALARE.ps1
+Dacă scriptul raportează lipsa unei extensii, activeaz-o în C:\php84\php.ini. Nu șterge .env sau baza SQLite.
+Terminalul 1:
+  powershell -ExecutionPolicy Bypass -File .\START.ps1
+Site: http://localhost:8000/
+Terminalul 2 pentru teste:
+  $env:Path = "C:\php84;$env:Path"
+  php -v
+Toate comenzile php de mai jos se execută în acest terminal.
+
+FIGURA 1 (2 capturi) — Xdebug
+1. Rulează php -i | clip. Deschide https://xdebug.org/wizard, lipește conținutul și apasă Analyse my phpinfo() output. Descarcă DLL-ul exact recomandat pentru PHP 8.4 NTS x64; pune-l în C:\php84\ext\php_xdebug.dll. Nu folosi DLL de PHP 8.5. Dacă Xdebug era deja configurat în php.ini, nu-l încărca a doua oară: comentează vechea directivă zend_extension Xdebug.
+2. În VS Code: Extensions (Ctrl+Shift+X), caută PHP Debug (Xdebug, ID xdebug.php-debug) → Install.
+3. În terminalul de teste, dacă politica blochează scripturile, setează doar sesiunea curentă:
+   Set-ExecutionPolicy -Scope Process Bypass
+   . .\XDEBUG.ps1
+   php -v
+   php --ini
+SCREEN 1.a: versiunea Xdebug și fișierul 99-xdebug.ini încărcat. Modurile configurate: develop,debug, port 9003, trigger, LAB26_COVOR.
+4. Oprește START.ps1 și repornește-l după instalarea Xdebug. În terminalul de teste:
+   Copy-Item .\bin\info-xdebug.php .\public\info-xdebug.php
+Deschide http://localhost:8000/info-xdebug.php.
+SCREEN 1.b: Xdebug info cu modurile Development Helpers și Step Debugger. Notează versiunea în raport. Apoi șterge pagina:
+   Remove-Item .\public\info-xdebug.php
+
+FIGURA 2 — Composer și Git (1)
+   php bin/s02.php
+   git log --oneline -6
+SCREEN: datele V-71–V-75 și istoricul (micșorează fontul terminalului dacă e necesar).
+
+FIGURA 3 — Develop și strict_types (1)
+   php bin/s03.php
+SCREEN: Undefined array key valoare_cu_tva, apoi TypeError costUnitar() și stack trace Xdebug. Eșecul scriptului este intenționat. Copiază mesajele reale în docs/raport.md.
+
+FIGURA 4 — Debug simplu (2)
+Deschide bin/s04.php. În VS Code Run and Debug (Ctrl+Shift+D), alege LAB26 – Listen for Xdebug și apasă F5. Pune breakpoint pe linia `if ($r['durata'] > $minim) {` (click în stânga numărului de linie). În terminal:
+   $env:XDEBUG_TRIGGER='LAB26_COVOR'
+   php bin/s04.php
+Apasă F5 în IDE pentru a continua până când r.cod este V-74. Uită-te la Variables: durata 26, minim 26, n 2. F10 (Step Over) arată că n nu crește.
+SCREEN 4.a: editorul, breakpoint-ul și variabilele pentru V-74.
+Apasă F5 până se termină scriptul. Oprește debug (Shift+F5). Șterge trigger-ul:
+   Remove-Item Env:XDEBUG_TRIGGER
+SCREEN 4.b: Defect: 2, Corect: 3. Testul de regresie apare la Figura 7.
+
+FIGURA 5 — Breakpoint condiționat (2)
+Deschide bin/s05.php, comentează temporar linia echo cu // și salvează. Click dreapta în stânga liniei `$oprire = $v;` → Add Conditional Breakpoint → Expression: $v > 913. În Run and Debug → Watch → + adaugă $k, apoi $v. F5 pentru Listen. În terminal:
+   $env:XDEBUG_TRIGGER='LAB26_COVOR'
+   php bin/s05.php
+SCREEN 5.a: IDE oprit, Watch k=23, v=933. Nu folosi echo înaintea acestei capturi.
+F5 pentru continuare, Shift+F5. Restaurează echo, salvează, șterge breakpoint și trigger:
+   Remove-Item Env:XDEBUG_TRIGGER
+   php bin/s05.php
+SCREEN 5.b: Pragul a fost depășit la pasul 23, valoarea 933.
+
+FIGURA 6 — Calculator (1)
+   php bin/s06.php
+Deschide http://localhost:8000/calculator. Suprafață 32, vizite 0, domiciliu bifat, Calculează costul. Rezultat: 845 lei. SCREEN: formular și bon estimativ (terminalul este verificare suplimentară).
+
+FIGURA 7 — PHPUnit (1)
+   php vendor/bin/phpunit --filter ComandaCovoareTest --testdox
+SCREEN: cele 3 tarife (100,855,720) + pragul inclusiv (4 teste).
+
+FIGURA 8 — DataProvider (1)
+   php vendor/bin/phpunit --filter TarifeTest --testdox
+SCREEN: cele 6 cazuri. Rezultatele: 180,775,800,3758,6795,6875.
+
+FIGURA 9 — Excepții (1)
+   php vendor/bin/phpunit --filter ExceptiiTest --testdox
+SCREEN: cazurile 1,301 și strict_types (3 teste).
+
+FIGURA 10 — Stub (1)
+   php vendor/bin/phpunit --filter ConvertorTest --testdox
+SCREEN: 2 teste, curs fictiv EUR 19,85, rezultat 37,43 și excepție la curs zero.
+
+FIGURA 11 — SQLite integrare (1)
+   php vendor/bin/phpunit --testsuite Integration --testdox
+SCREEN: total 1050, suprafață 3, maxim V-74, duplicat (4 teste). Explicațiile sunt în raport.
+
+FIGURA 12 — Coverage (2)
+   powershell -ExecutionPolicy Bypass -File .\bin\demo-coverage.ps1
+   Start-Process .\var\coverage-inainte\index.html
+Deschide Domain → ComandaCovoare.php. SCREEN 12.a: liniile neacoperite (excepție/fidelitate), înainte de includerea testelor suplimentare.
+   Start-Process .\var\coverage\index.html
+Deschide Domain → ComandaCovoare.php. SCREEN 12.b: acoperirea după toate testele. Ținta este 100% linii pentru clasă și >=90% Domain; dacă nu se confirmă, adaugă un test pentru linia neacoperită. Notează procentele reale. Acest script reproduce diferența prin excluderea/includerea testelor existente, nu pretinde că a rulat PHPUnit în mediul autorului.
+
+FIGURA 13 — TDD (3)
+   powershell -ExecutionPolicy Bypass -File .\bin\demo-tdd.ps1
+SCREEN 13.a: secțiunea ROSU, cazurile de fidelitate pică fără reducerea de 3%.
+SCREEN 13.b: VERDE și REFACTOR, testele trec (fotografiază sumarul final și, dacă încape, secțiunea verde). Valorile: 699,855,6672.
+   git log --oneline --grep='s13'
+SCREEN 13.c: 3 commituri test, feat, refactor. Scriptul restaurează fișierul final după demonstrație.
+
+FIGURA 14 — Stil (2)
+   powershell -ExecutionPolicy Bypass -File .\bin\demo-style.ps1
+SCREEN 14.a: diferențele check --diff pentru fragmentul intenționat neformatat.
+SCREEN 14.b: al doilea check fără fișiere de corectat și sumarul PHPUnit. Scriptul restaurează codul final.
+
+FIGURA 15 — PHPStan (2)
+   powershell -ExecutionPolicy Bypass -File .\bin\demo-stan.ps1
+SCREEN 15.a: NIVEL 8 și cele trei defecte intenționate ale clasei Analiza. Notează mesajele exacte în raport. Nivel 1 variabilă posibil nedefinită, 3 return string în loc de int, 8 apel pe null.
+SCREEN 15.b: analiza completă corectată [OK] No errors. Dacă apar erori în alte clase, nu le ascunde; rezolvă și rerulează php vendor/bin/phpstan analyse.
+
+FIGURA 16 — CI (3)
+   php .\.composer-tools\composer.phar check
+SCREEN 16.a: toate cele 3 verificări (style, stan, test). Dacă oricare eșuează, corectează înainte de push.
+În GitHub → New repository, nume lab26_v09; fără README. Copiază numele complet utilizator/lab26_v09. În terminal:
+   git status
+   git add composer.lock src tests
+   git commit -m "chore: dependinte si verificari locale"
+   powershell -ExecutionPolicy Bypass -File .\bin\configure-github.ps1 -Repository "UTILIZATOR/lab26_v09"
+   git push -u origin main
+Înlocuiește UTILIZATOR cu username-ul tău real. Loghează-te în browser dacă Git cere autentificare. Nu transmite parola/tokenul.
+În Actions verifică CI inițial. Apoi:
+   git switch -c test-esuat-v09
+În tests/Unit/ComandaCovoareTest.php schimbă doar self::assertSame(100, în self::assertSame(101, și salvează.
+   git add tests/Unit/ComandaCovoareTest.php
+   git commit -m "test: esec intentionat"
+   git push -u origin test-esuat-v09
+În GitHub Compare & pull request → Create pull request. SCREEN 16.b: job roșu.
+Restabilește 100 în test, salvează:
+   git add tests/Unit/ComandaCovoareTest.php
+   git commit -m "fix: restabilire rezultat corect"
+   git push
+SCREEN 16.c: jobul verde. Merge pull request. Terminal: git switch main; git pull --ff-only.
+
+FIGURA 17 — Config (1)
+   php bin/config_test.php
+   php vendor/bin/phpunit --filter ConfigTest --testdox
+SCREEN: dev, debug true, uscare 48, DSN configurat și test lipsă DSN. Nu fotografia .env.
+
+FIGURA 18 — Handler global (2)
+În fișierul .env schimbă temporar APP_DEBUG=true în APP_DEBUG=false, lasă APP_ENV=dev. Salvează. Deschide http://localhost:8000/test-eroare. F12 → Network → reîncarcă și selectează cererea, Headers. SCREEN 18.a: pagina generică, cod incident și 500. În terminal:
+   Get-Content .\var\log\spalatoriecovoare.log -Tail 1
+SCREEN 18.b: aceeași referință, clasa, mesajul, fișier și linie. Nu publica jurnalul complet. Restabilește APP_DEBUG=true pentru dev. În prod ruta nu există.
+
+FIGURA 19 — Container Nginx + PHP-FPM (2)
+Instalează Docker Desktop de la https://www.docker.com/products/docker-desktop/ (Windows x64, WSL2; repornește Windows dacă se solicită). Pornește Docker Desktop, așteaptă Engine running. În terminal, verifică docker version și docker compose version. Serverul PHP local nu e obligatoriu pentru container. Execută:
+   powershell -ExecutionPolicy Bypass -File .\DOCKER.ps1
+SCREEN 19.a: docker compose ps și răspunsul HTTPS /health din script (status ok, db ok). Este demonstrație locală, nu publicare pe internet.
+   powershell -ExecutionPolicy Bypass -File .\bin\verifica-publicare.ps1
+SCREEN 19.b: /health 200 și /.env, /composer.json, /src/Domain/Date.php cu 403 sau 404.
+
+FIGURA 20 — Benchmark (3)
+   php bin/genereaza.php
+SCREEN 20.a: 50000 rânduri, 20 repetări, timpii medii înainte/după, plan SCAN / SEARCH USING INDEX. Completează tabelul din raport cu valorile reale, chiar dacă indexul nu accelerează.
+Cu Docker pornit:
+   powershell -ExecutionPolicy Bypass -File .\bin\benchmark-http.ps1
+   Get-Content .\var\ab-inainte.txt -Tail 25
+SCREEN 20.b: Requests per second, Failed requests, timpul mediu înainte.
+   Get-Content .\var\ab-dupa.txt -Tail 25
+SCREEN 20.c: aceleași valori după. Completează tabelul și explică pe baza rezultatelor, nu așteptărilor, care optimizare a contat.
+
+FIGURA 21 — Laravel (1)
+   powershell -ExecutionPolicy Bypass -File .\FRAMEWORK.ps1
+În terminal nou:
+   & "C:\php84\php.exe" framework/artisan serve --host=127.0.0.1 --port=8001
+În Postman: New HTTP Request → POST http://127.0.0.1:8001/api/comenzi-covoare → Body → raw → JSON. Introdu exact:
+   {"metriPatrati":32,"laDomiciliu":true}
+Apasă Send. SCREEN 21: cererea, HTTP 201 și cost 845. (Alternativ PowerShell Invoke-WebRequest cu corp JSON.) Tabelul comparației manual/Laravel este deja în raport.
+
+FIGURA 22 — Teste feature Laravel (1)
+   php framework/vendor/bin/phpunit -c framework/phpunit.xml --testdox
+SCREEN: 3 teste, 201/845, 422 pentru 301, JSON invalid fără 500. Jobul framework din CI trebuie să treacă separat. Adaugă framework/composer.lock în Git după instalare.
+
+FIGURA 23 — Final / deploy (3)
+SCREEN 23.a: interfața FIBRA 09 la http://localhost:8000/ (sau adresa publicată). Dacă ai configurat VPS-ul, folosește adresa publică HTTPS.
+Pentru 23.b și 23.c este obligatoriu un server SSH accesibil din GitHub Actions și domeniu HTTPS valid. Găzduirea nu este inclusă; nu crea taguri înainte de configurare. Urmează README secțiunea 5 (VPS, Nginx, PHP-FPM, drepturi, secrete, verificare /health). După verificările reușite și completarea URL-ului real în README:
+   git add README.md framework/composer.lock docs/raport.md
+   git commit -m "docs: rezultate si adresa publicata"
+   git push origin main
+   git tag -a v1.0.0 -m "Release 1.0.0"
+   git push origin v1.0.0
+SCREEN 23.b: GitHub Actions, deploy v1.0.0 verde și /health 200. Dacă jobul eșuează, nu declara publicare reușită.
+   powershell -ExecutionPolicy Bypass -File .\bin\versiune.ps1
+   git push origin main
+   git tag -a v1.0.1 -m "Release 1.0.1"
+   git push origin v1.0.1
+SCREEN 23.c: a doua rulare verde cu versiunea 1.0.1 vizibilă în site /health sau footer. Dacă este nevoie, folosește o imagine compusă din două capturi reale.
+
+PREDARE: link GitHub cu tag v1.0.0, adresa publică HTTPS și docs/raport.md completat (profesoara cere Markdown). Word este copia de lucru. Capturile și rezultatele reale se introduc în Markdown și Word. Nu comite .env, vendor/, var/, parole, chei sau certificate private. Pentru capturi poți crea docs/capturi și folosi ![Figura 1.a](capturi/1a.png) în raport.md. Toate cele 15 întrebări de control sunt rezolvate la final.

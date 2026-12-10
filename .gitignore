@@ -10,3 +10,14 @@ framework/vendor/
 framework/.env
 framework/storage/logs/*
 framework/bootstrap/cache/*.php
+
+.phpunit.result.cache
+framework/.phpunit.cache/
+framework/.phpunit.result.cache
+framework/storage/framework/cache/*
+framework/storage/framework/sessions/*
+framework/storage/framework/views/*
+!framework/storage/framework/cache/.gitignore
+!framework/storage/framework/sessions/.gitignore
+!framework/storage/framework/views/.gitignore
+!framework/storage/logs/.gitignore

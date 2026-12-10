@@ -38,13 +38,17 @@ function jsonResponse(array $data, int $status): never
 }
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 if ($path === '/health') {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') {
+        header('Allow: GET');
+        jsonResponse(['error' => 'Metodă nepermisă'], 405);
+    }
     try {
         $config = Config::load($root);
         $pdo = $config->pdo();
         $pdo->query('SELECT COUNT(*) FROM comenzi_covoare');
-        jsonResponse(['status' => 'ok', 'db' => 'ok', 'versiune' => '1.0.0', 'php' => PHP_VERSION], 200);
+        jsonResponse(['status' => 'ok', 'db' => 'ok', 'versiune' => trim(file_get_contents($root . '/VERSION') ?: '1.0.0'), 'php' => PHP_VERSION], 200);
     } catch (Throwable) {
-        jsonResponse(['status' => 'eroare', 'db' => 'eroare', 'versiune' => '1.0.0', 'php' => PHP_VERSION], 503);
+        jsonResponse(['status' => 'eroare', 'db' => 'eroare', 'versiune' => trim(file_get_contents($root . '/VERSION') ?: '1.0.0'), 'php' => PHP_VERSION], 503);
     }
 }
 $config = Config::load($root);
@@ -91,4 +95,4 @@ $rows = $path === '/comenzi' ? (new DepozitComenziCovoare($config->pdo()))->list
 <?php else: ?>
 <p class="eyebrow">04 / CALITATEA CODULUI</p><h1>Atelierul <em>tehnic.</em></h1><div class="split"><section class="panel"><h2>Diagnostic real</h2><p>Verifică API-ul și conexiunea la baza de date.</p><button class="button" id="health">Verifică /health</button><pre id="health-result">Apasă pentru verificare.</pre></section><section class="panel"><h2>Instrumente</h2><p>Xdebug · PHPUnit · PHPStan · PHP-CS-Fixer</p><p>SQLite · Composer · GitHub Actions · Laravel 13</p><p>Uscare minimă: <?= e($config->get('COVOR_USCARE_ORE')) ?> ore.</p><a class="textlink" href="/health">JSON health →</a></section></div>
 <?php endif; ?>
-</main><footer><span>FIBRA 09 / MACREI ANDREI · IT2501</span><span>LAB26 · V1.0.0</span></footer></body></html>
+</main><footer><span>FIBRA 09 / MACREI ANDREI · IT2501</span><span>LAB26 · V<?= e(trim(file_get_contents($root . '/VERSION') ?: '1.0.0')) ?></span></footer></body></html>
