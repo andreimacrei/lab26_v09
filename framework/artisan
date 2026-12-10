@@ -1,0 +1,8 @@
+<?php
+declare(strict_types=1);
+
+namespace SpalatorieCovoare\Framework;
+
+require __DIR__ . '/vendor/autoload.php';
+$app = require __DIR__ . '/bootstrap/app.php';
+exit($app->handleCommand(new \Symfony\Component\Console\Input\ArgvInput()));
